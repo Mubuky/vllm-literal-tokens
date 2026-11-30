@@ -19,9 +19,12 @@ _REGISTERED = False
 
 def _register_once(manager, name: str, cls) -> None:
     try:
-        manager.register_module(name, force=True)(cls)
+        manager.register_module(name=name, force=True, module=cls)
     except TypeError:
-        manager.register_module(name)(cls)
+        try:
+            manager.register_module(name, force=True)(cls)
+        except TypeError:
+            manager.register_module(name)(cls)
 
 
 def register() -> None:
@@ -64,6 +67,10 @@ def register() -> None:
 
     class ToolAdapter(tool_base):
         structural_tag_model = "qwen_3_coder"
+
+    globals()["QwenLiteralParser"] = QwenLiteralParser
+    globals()["ReasoningAdapter"] = ReasoningAdapter
+    globals()["ToolAdapter"] = ToolAdapter
 
     _register_once(ReasoningParserManager, PARSER_NAME, ReasoningAdapter)
     _register_once(ToolParserManager, PARSER_NAME, ToolAdapter)
